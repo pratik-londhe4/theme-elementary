@@ -1,116 +1,100 @@
 # Initialize and manage the theme
 
-Initialization turns an acquired starter theme into a named project: it sets the theme's identity, applies your chosen capabilities, and cleans up starter-only files. It runs after you've acquired the starter and installed dependencies, and it does not install WordPress or implement new feature classes.
+`npm run init` turns the starter into a named theme and records your choices. Later runs change the identity and optional features. [`bin/init.js`](../bin/init.js) wraps the init engine from `@rtcamp/wp-tooling`, and [`bin/scaffold.config.js`](../bin/scaffold.config.js) configures it.
 
 ## Before init
 
-Run from the theme root: the directory containing `package.json`, `composer.json`, and `bin/init.js`. For a theme inside another repository, this is its `wp-content/themes/<directory>` directory; keep the parent repository's tooling at the parent root. Have Composer 2, PHP 8.2+, Node/npm matching [`.nvmrc`](../.nvmrc), and the dependencies installed. Follow the [dependency installation steps](getting-started.md#2-install-dependencies) when they are not installed. Confirm the working tree is clean before continuing:
+Run it from the theme root, the directory with `package.json`, `composer.json` and `bin/init.js`. Install the dependencies first ([Getting Started](getting-started.md#2-install-dependencies)); the engine is in `node_modules/@rtcamp/wp-tooling`. Then check that the working tree is clean:
 
 ```bash
 git status --short
 ```
 
-The command should produce no output. Init rewrites and removes starter files; use a clean checkout or a disposable copy so the pre-init state remains your recovery point.
+Init rewrites and deletes files in place, and Git is the only undo.
 
 ## CLI or AI
 
-| Entry point | Role |
-| --- | --- |
-| Clone / Composer acquisition | Place the starter in the intended theme directory using the supported repository workflow; see [Getting Started](getting-started.md). |
-| `npm run init` | Run the theme's identity and capability wizard. |
-| `/init` | Guide dependency installation and the same init flow with confirmations; a feature brief can be handed to scaffold afterwards. |
-| `/scaffold` | Implement a new feature after personalization. |
-| `/setup` | Generic tooling bootstrap; it is not an acquisition or personalization path for this starter. |
-
-Claude skills remain after cleanup. Copilot's `/init` and `/scaffold` prompts ship in `.github/prompts`, which cleanup removes. Use the retained skill with an assistant that supports it, or the CLI, for subsequent work. The maintained [AI entry points](https://github.com/rtCamp/theme-elementary/tree/main/.claude/skills) describe assistant-specific instructions.
-
-Each stage hands off a concrete result to the next:
-
-1. **Acquisition** puts the starter in the target directory.
-2. **Dependency install** provides `vendor/autoload.php` and `node_modules/@rtcamp/wp-tooling`.
-3. **Initialization** writes the named project state.
-4. **Feature work** starts after you've reviewed that state, and ends with the new feature wired and verified through [Scaffolding](scaffolding.md).
-
-The [Getting Started](getting-started.md) guide verifies the clone route. If a parent project acquires the starter through its Composer/VCS workflow, continue from the same theme-root checkpoint after that workflow has placed the files.
+`npm run init` runs the interactive wizard, or takes flags for a scripted run. The `/init` skill installs dependencies if you agree, runs the same engine with flags, and can pass a feature brief on to `/scaffold`. Init removes the Copilot prompts in `.github/prompts/` from the new project; the Claude skills stay.
 
 ## What the wizard asks
 
-1. **Confirm setup and name the theme.** A first run has no `.wp-scaffold.json`; the setup confirmation defaults to No.
-2. **Review identity.** Accept the derived values or edit fields before applying; the initial "Looks good?" confirmation defaults to Yes. For `Acme Blog`, the namespace is `rtCamp\Theme\Acme_Blog`, package `rtcamp/acme-blog`, text domain `acme-blog`, function prefix `acme_blog_`, constant prefix `ACME_BLOG`, and CSS prefix `acme-blog-`. Version defaults to `1.0.0`.
-3. **Select capabilities.** Keep or remove the supplied examples and choose optional features. Space toggles a selection; Enter confirms it. Review the planned changes before applying them.
-4. **Persist, regenerate, and clean up.** After selection, init writes `.wp-scaffold.json`, regenerates the Composer autoloader, and removes the configured starter-only targets. There is no separate cleanup prompt. The wrapper then runs `sync-ai` after a successful change.
-5. **Git and hooks.** A new project may start a new Git repository. The Git confirmation defaults to No. Accepting it deletes the existing `.git` and its starter history; decline it when keeping that history or working inside another repository. Hook installation defaults to Yes after a new repository is initialized, and the initial commit is then created automatically. Non-interactive `--yes` skips optional Git setup.
+1. Name the theme. A first run has no `.wp-scaffold.json`, so init starts in setup mode. The setup confirmation defaults to No.
+2. Review the identity. Accept the derived values or edit any field. For `Acme Blog`: namespace `rtCamp\Theme\Acme_Blog`, package `rtcamp/acme-blog`, text domain `acme-blog`, function prefix `acme_blog_`, constant prefix `ACME_BLOG`, CSS prefix `acme-blog-`, version `1.0.0`.
+3. Select capabilities. One prompt lists the five example sets and the two optional features. Space toggles, Enter confirms. Unchecking an example set removes it.
+4. Apply. Init writes `.wp-scaffold.json`, regenerates the Composer autoloader and removes the starter-only files (see Cleanup below). The wrapper then runs `npm run sync-ai`.
+5. Git and hooks. A first run offers to start a new Git repository. The default is No. Yes deletes the existing `.git` and its history, so decline if you want to keep it or are inside another repository. After a new repository, hook installation defaults to Yes and the first commit is made for you. `--yes` skips this step.
 
-Examples are kept by default. HMR is on; Tailwind is off. See [Included features](features.md) for their purpose and source locations.
+Defaults: every example set kept, HMR on, Tailwind off.
 
-For a scripted, non-interactive first run — for example a feature-focused brief that doesn't need any supplied example set:
+For a scripted first run without any example set:
 
 ```bash
 npm run init -- --name="Acme Blog" --version=1.0.0 --yes --remove-examples
 ```
 
+### Capability keys
+
+| Example sets (keep or remove once) | Optional features (toggle any time) |
+| --- | --- |
+| `block-extension`, `settings`, `shortcode`, `components`, `patterns` | `tailwind`, `hmr` |
+
+What each set contains is listed in [Included features](features.md#supplied-examples).
+
 ## What changes
 
 | Area | Result |
 | --- | --- |
-| Identity fields | Name, version, text domain, package, namespace, function prefix, constant prefix, and CSS prefix are derived and reviewed. |
-| Affected files | `style.css`, `functions.php`, `composer.json`, `package.json`, and text or file basenames containing starter identity tokens are personalized. |
+| Identity | Name, version, text domain, package, namespace and the function, constant and CSS prefixes are replaced in `style.css`, `functions.php`, `composer.json`, `package.json` and every file or file name that contains a starter token. |
 | Version | Written to `style.css` and `package.json`. |
-| Examples | Kept groups remain. Removed groups delete their configured paths and registration regions; markers are removed in either case. See [Included features](features.md). |
-| Optional features | HMR updates `.env.local`; Tailwind adds its entry/config and declarations. |
-| State | `.wp-scaffold.json` records identity and feature choices; do not hand-edit it. |
-| Autoload | Setup regenerates Composer's autoloader. |
-| Cleanup | Before the wrapper's final sync, the Copilot-specific `.github` files (`copilot-instructions.md`, `prompts/`, `instructions/`) and `languages` (including the starter POT file) are removed, with the starter's own repository files: `.gitattributes`, `.github/CODEOWNERS`, the bug and feature issue forms and their `config.yml`, `.github/labels.yml`, `SECURITY.md`, its documentation site workflow (`.github/workflows/documentation.yml`), and its release workflow, config and manifest (`.github/workflows/release-starter.yml`, `.github/release-starter/`). A `composer create-project` copy never contains those repository files. The other workflows, the PR template, and `dependabot.yml` stay untouched. |
-| AI instructions | After a successful change, the wrapper runs `sync-ai`; in a standalone project with the framework installed, it refreshes the generated framework PHP instructions. It does not restore the removed prompts or `copilot-instructions.md`. |
-| Retained files | Theme source, `bin/`, Claude skills, documentation, and test infrastructure remain; files belonging to removed example sets do not. |
+| Examples | Removed sets lose their files and their lines in `Main::CLASSES`. Kept sets stay, without their markers. |
+| Optional features | `hmr` edits `.env.local`. `tailwind` adds its entry stylesheet, config and dependencies. |
+| State | `.wp-scaffold.json` records the identity and feature choices. Don't edit it by hand. |
+| Cleanup | Removes the Copilot files (`.github/copilot-instructions.md`, `prompts/`, `instructions/`), `languages/` (including the starter POT file) and this repository's own files: `.gitattributes`, `.github/CODEOWNERS`, the bug and feature issue forms and their `config.yml`, `.github/labels.yml`, `SECURITY.md`, the docs workflow and the release workflow, config and manifest (`.github/workflows/release-starter.yml`, `.github/release-starter/`). A `composer create-project` copy never has the repository files. The other workflows, the PR template and `dependabot.yml` stay. |
+| AI instructions | `sync-ai` puts back `.github/instructions/primitives-php.instructions.md`. The prompts and `copilot-instructions.md` stay removed. |
 
-Init does **not** generate a POT file. Run `npm run pot` separately when preparing translations (it runs WP-CLI inside wp-env, so start wp-env first); it recreates the language output. Review cleanup before treating the initialized project as your baseline.
+Init doesn't generate a POT file. Run `npm run pot` when preparing translations; it runs WP-CLI inside wp-env, so start wp-env first.
 
 ## Review the result
 
-After setup, review the generated state and the cleanup result before adding features:
+1. `npm run init -- --list` shows the kept sets and feature states.
+2. `style.css`, `functions.php`, `composer.json`, `package.json` and `.wp-scaffold.json` show the name, namespace, prefixes and version.
+3. In `git diff`, the removed example files and the cleanup targets are gone.
+4. The theme activates and the kept examples load.
 
-1. Run `npm run init -- --list` (or `--list --json`) and confirm the retained example sets are present and the selected feature states match your choices.
-2. Inspect `style.css`, `functions.php`, `composer.json`, `package.json`, and `.wp-scaffold.json` for the resolved name, namespace, prefixes, version, and package metadata.
-3. Review `git status` and the diff. Confirm removed example paths are gone and that the output lists the `.github`/`languages` cleanup. Check the generated framework instruction file if `sync-ai` ran.
-4. Start WordPress and verify the named theme and any retained examples load.
-
-Follow dependency instructions printed by init. Make a baseline commit after these checks so feature work has a known starting point.
+Run any install command init printed, then commit.
 
 ## Change things later
 
-Identity edits and optional feature toggles are repeatable manage-mode operations. Example removal is a one-time setup decision: its markers are consumed, so a later init run cannot restore a removed group or safely remove another group. Restore a clean starter copy to recover an example, or add new functionality through [Scaffolding](scaffolding.md).
+You can change the identity and optional features again later. Removing examples happens once: init consumes the markers, so a later run can't restore a removed set or remove another. To recover an example, copy it from a clean checkout of the starter. To add code, use [Scaffolding](scaffolding.md).
 
-Later, bare `npm run init` opens management for identity and optional features. Useful commands from the theme root:
+Bare `npm run init` on an initialized project opens manage mode. Other commands:
 
 ```bash
-npm run init -- --list
-npm run init -- --list --json
-npm run init -- --enable=hmr --yes
+npm run init -- --list                   # read-only status
+npm run init -- --list --json            # one machine-readable line
+npm run init -- --enable=tailwind --yes  # change one feature
 npm run init -- --disable=hmr --yes
-npm run init -- --features=hmr --yes
+npm run init -- --features=hmr --yes     # set the exact enabled set
+npm run init -- --help                   # options for your installed engine
 ```
 
-`--features` sets the entire enabled set; `--enable` and `--disable` change one feature without replacing the others. Do not combine these forms. Help and `--list` are read-only. For machine-readable JSON without npm's banner, use `node bin/init.js --list --json`.
-
-Example removal belongs to initial setup: `--remove-examples=shortcode,patterns` removes those groups, and `--keep-examples` keeps every group. Do not use `--reinit` to restore examples or remove more groups after their markers have been consumed. Review source and registration together when making a manual change.
+`--features` replaces the whole enabled set; `--enable` and `--disable` change one feature. Don't combine them. For JSON without npm's banner, run `node bin/init.js --list --json`. `--reinit` doesn't restore examples.
 
 ### Optional dependencies
 
-- **Tailwind:** `npm run init -- --enable=tailwind --yes` changes declarations and creates the entry/config files; npm installation is separate. See [Tailwind](tailwind.md) for the theme integration and installation checks.
+- HMR: toggling only changes `ENABLE_HMR` in `.env.local`, which is per developer. See [Live reload](hmr.md).
+- Tailwind: turning it on adds dependencies and files; run `npm install` afterwards. See [Tailwind](tailwind.md).
 
 ## Troubleshooting
 
 | Symptom | Check and next action |
 | --- | --- |
-| Engine cannot load | Finish dependency installation from the theme root; confirm `node_modules/@rtcamp/wp-tooling` exists. |
-| Command option rejected | Run `npm run init -- --help`; correct the command before retrying. |
-| Partial setup or interrupted operation | Inspect the diff and state file before continuing. Restore your pre-init checkout/backup if necessary; do not blindly rerun destructive setup. |
-| Feature enabled but dependency missing | Follow the package-install/update instruction; a declaration is not an installed package. |
-| Retained example or capability is missing | Run `npm run init -- --list` and inspect the recorded selection and paths. If the group was removed, recover from a clean starter copy; manage mode cannot restore consumed markers. |
-| Git step fails after personalization | Inspect the completed theme changes, configure Git, and finish repository setup manually. |
-| Copilot prompts disappeared | This is cleanup behavior; see [CLI or AI](#cli-or-ai). |
+| Engine can't load | Finish installing dependencies in the theme root and check that `node_modules/@rtcamp/wp-tooling` exists. |
+| Option rejected | Run `npm run init -- --help`; flags differ between setup and manage mode. |
+| Interrupted setup | Check the diff and `.wp-scaffold.json`. Restore the pre-init checkout if needed rather than running setup again. |
+| Feature enabled but package missing | Run the install command init printed. |
+| An example set is missing | Run `npm run init -- --list`. If it was removed, copy it from a clean checkout of the starter. |
+| Git step fails | The theme changes are done; configure Git and finish the repository setup by hand. |
+| Copilot prompts are gone | Cleanup removes them; use the Claude skills or the CLI. |
 
-Cleanup has a tracked implementation follow-up: retained starter instructions can still refer to AI files that cleanup removes. Keep that repair separate from this guide and follow the [maintenance known gaps](internal/maintenance.md#known-gaps).
-
-Generic engine behavior belongs upstream in [wp-tooling](https://github.com/rtCamp/wp-tooling/tree/main/node-packages/wp-tooling); use the local help output for the options supported by your installed revision.
+The engine itself is documented in [wp-tooling](https://github.com/rtCamp/wp-tooling/tree/main/node-packages/wp-tooling); `--help` shows the options of the installed version.

@@ -1,18 +1,13 @@
 # Maintainer guidance
 
-For developers maintaining Theme Elementary itself. Downstream theme developers should start with [Getting Started](../getting-started.md) and [Local development](../local-development.md).
+For people maintaining Theme Elementary. To build a client theme, start with [Getting Started](../getting-started.md).
 
 The [maintenance guide](maintenance.md) covers:
 
-- Verifying the advertised developer journeys against a specific revision.
-- Working on a dependency locally and restoring its source override.
-- Publishing and checking this repository's documentation.
-- Tracking implementation gaps without adding workarounds to onboarding.
+- Release validation, including the init cleanup checks, and releases.
+- Dependency updates and working against a local checkout of a dependency.
+- Keeping `AGENTS.md`, the skills and the prompts in step.
+- Building and publishing these docs.
+- Known gaps.
 
-Documentation and smoke results must identify the theme commit and installed dependency revisions. The guides target `main` and changes built on it; do not assume a separately installed dependency checkout has the same behavior.
-
-## Temporary procedure status
-
-The registry-bypass pilot from the former `docs/internal-testing.md` is retired: the [npm declaration](../../package.json) installs `@rtcamp/wp-tooling` from the npm registry, and [Composer](../../composer.json) resolves the framework from Packagist. Local source overrides are only for deliberate dependency development.
-
-The remaining [validation workarounds](maintenance.md#temporary-validation-procedures) have an applicable revision and a retirement condition. Recheck their status when the theme or its dependencies change.
+All dependencies install from Packagist and npm. Local overrides are only for [dependency development](maintenance.md#local-dependency-development). Validation results should name the starter commit and the dependency revisions.

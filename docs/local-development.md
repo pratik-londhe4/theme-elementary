@@ -1,6 +1,6 @@
 # Local development
 
-This guide covers day-to-day work on an initialized theme: running WordPress locally, editing source and seeing the result, checking a change, and building for delivery. Start here after [initialization](initialization.md). Commands run from the theme directory; examples assume the folder is `acme-blog`.
+Running WordPress, editing source, checking a change and building for an initialized theme. Commands run from the theme directory; the examples assume the folder is `acme-blog`.
 
 ## Start and stop WordPress
 
@@ -9,88 +9,65 @@ npm run wp-env start
 npm run wp-env run cli -- wp theme activate acme-blog
 ```
 
-The development site is `http://localhost:5890`. PHP tests use a separate environment, defined in `.wp-env.tests.json`, on `http://localhost:5891` with its own database; `npm run test:php` starts it when needed. Activation uses the mounted **folder name**, not the theme display name or text domain. When you finish, stop the environments with:
+| Site | URL | Used for |
+| --- | --- | --- |
+| Development | `http://localhost:5890` (`admin` / `password`) | Manual testing |
+| Tests | `http://localhost:5891` | The PHPUnit suite ([`.wp-env.tests.json`](../.wp-env.tests.json)); `npm run test:php` starts it |
 
-```bash
-npm run wp-env stop
-npm run wp-env -- stop --config=.wp-env.tests.json
-```
+Each has its own database. `wp theme activate` takes the folder name, not the theme name. Stop them with `npm run wp-env stop` and `npm run wp-env -- stop --config=.wp-env.tests.json`. If the ports are taken, set `WP_ENV_PORT`: `WP_ENV_PORT=5892 npm run wp-env start`, or `WP_ENV_PORT=5893 npm run test:php` for the test site.
 
-For an existing local WordPress installation, use its normal startup and activation process instead, then run the theme-local commands from this directory.
+With an existing WordPress install, start and activate it the usual way and run the commands below from this directory.
 
 ## Edit source and see the result
 
 | Edit | Output / purpose |
 | --- | --- |
-| `theme.json`, `templates/`, `parts/`, `patterns/`, `styles/` | WordPress theme configuration and block markup; no asset compilation needed. |
-| `src/css/`, `src/js/` | Compiled under `assets/build/css/` and `assets/build/js/`. |
-| `src/js/frontend/modules/` | Interactivity modules under `assets/build/js/modules/`. |
-| `src/components/<name>/<name>.{js,scss}` | `assets/build/js/components/<name>.js` and `assets/build/css/components/<name>.css`; the component PHP stays under `src/components/`. |
-| `src/blocks/` (when added) | Block files under `assets/build/blocks/`. |
-| `inc/`, `template-parts/` | PHP behavior and render templates. |
+| `theme.json`, `templates/`, `parts/`, `patterns/`, `styles/` | Theme configuration and block markup; no build needed. |
+| `src/css/`, `src/js/` | `assets/build/css/` and `assets/build/js/`. |
+| `src/js/frontend/modules/` | Interactivity modules in `assets/build/js/modules/`. |
+| `src/components/<name>/<name>.{js,scss}` | `assets/build/js/components/<name>.js` and `assets/build/css/components/<name>.css`. The component PHP stays in `src/components/`. |
+| `src/blocks/` (when you add blocks) | `assets/build/blocks/`. |
+| `inc/`, `template-parts/` | PHP. Loads on the next request. |
 
-Edit files under `src/`, `inc/`, `templates/`, `parts/`, `patterns/`, and `styles/`. Treat everything under `assets/build/` as generated output; do not edit it by hand.
+`assets/build/` is generated; don't edit it. [Asset building](asset-building-process.md) covers entry names and enqueueing.
 
-Use `npm run start:assets` for theme assets. When you add custom blocks, `npm run start:blocks` watches their sources with the block dev server. `npm start` runs both watchers. These commands stay running until Ctrl+C.
+| Command | What it runs |
+| --- | --- |
+| `npm start` | Both watchers below, in parallel. |
+| `npm run start:assets` | Watches `src/css` and `src/js`; BrowserSync live reload on port 3001 when HMR is on. |
+| `npm run start:blocks` | Block dev server with Fast Refresh for block editor components. |
+| `npm run build:dev` | One-off development build of assets and blocks. |
 
-With `start:assets`, edit a stylesheet or script and confirm the watcher writes the matching file under `assets/build/`; BrowserSync then injects CSS or reloads the frontend. For template and block markup, refresh the frontend or Site Editor after the build. With `start:blocks`, edit a custom block and confirm the editor refreshes and the browser console has no build error. Whichever watcher you're using, a visible source change reaching the active site is the basic success check — if it doesn't show up, that's the first thing to debug before writing more code.
+If the Site Editor ignores an edit to a template file, the template was probably customized in WordPress; reset the customization first.
 
-For a one-time development build, use `npm run build:dev`. See [Asset builds](asset-building-process.md) for entry naming and enqueueing.
+### Automatic reload
 
-### Automatic frontend reload
-
-For the default HTTP wp-env site, add the following to `.env.local`, preserving any existing settings:
-
-```dotenv
-WP_HOST=localhost
-ENABLE_HMR=true
-BS_PORT=3001
-```
-
-The wp-env development environment already sets `WP_ENVIRONMENT_TYPE=local`, `WP_DEBUG=true`, and `SCRIPT_DEBUG=true`. For another local WordPress installation, set those values in its `wp-config.php` before using live reload. Restart wp-env after configuration changes, then start the watcher.
-
-For HTTPS, custom ports, or block refresh, read [Live reload](hmr.md). Leave `WP_SSL_KEY` and `WP_SSL_CERT` unset in `.env.local` for an HTTP setup.
+Copy `.env.local.example` to `.env.local` (gitignored) and set `WP_HOST` to your site's hostname; for `wp-env` use `WP_HOST=localhost`. HMR is on by default and needs `WP_ENVIRONMENT_TYPE` to be `local`, which `wp-env` sets. Block Fast Refresh also needs `SCRIPT_DEBUG`. See [Live reload and block HMR](hmr.md) for HTTPS, custom ports and turning it off.
 
 ## Check a change
 
-Run these once, from the host machine, before committing or opening a PR — they're the same checks CI runs, just faster to iterate on locally:
+Run the focused test first, then everything before opening a pull request.
 
 ```bash
-npm run test:js -- --runInBand --watch=false
+# PHP tests in the wp-env test site. pretest:php starts it and runs composer install there if needed.
+npm run test:php -- --filter AuthorBioTest   # one test class
+npm run test:php                             # the whole suite
+
+# PHP style and static analysis, on the host (PHP 8.2+).
+composer phpcs         # PHPCS (rtCampWP ruleset)
+composer phpcs:fix     # PHPCBF, fixes what it can
+composer phpstan       # PHPStan
+
+# JavaScript, CSS and package.json.
+npm run test:js
 npm run lint:js
 npm run lint:css
 npm run lint:package-json
-composer phpcs
-composer phpstan
 ```
 
-`npm run lint:js` reads `eslint.config.mjs`, `npm run lint:css` reads `.stylelintrc.json`, `composer phpcs` reads `phpcs.xml.dist` (the WordPress Theme Coding Standards), and `composer phpstan` reads `phpstan.neon.dist` — edit those files to change the actual rules.
+`npm test` runs `test:js` and `test:php`, and `npm run lint:all` runs the four lint scripts. The test site has `WP_DEBUG` on, which the logger tests need. After editing `.wp-env.tests.json`, restart the test site with `npm run wp-env -- start --config=.wp-env.tests.json`.
 
-For a focused JavaScript test, add its path while keeping watch mode off:
-
-```bash
-npm run test:js -- --runInBand --watch=false tests/js/webpack-config.test.js
-```
-
-Use PHP compatible with the project's installed checks (PHP 8.2 is the wp-env baseline). To run PHPCS in that container instead:
-
-```bash
-npm run wp-env -- run cli --env-cwd=/var/www/html/wp-content/themes/acme-blog -- vendor/bin/phpcs
-```
-
-The theme's PHP test command runs inside the test environment's `cli` container. Its pretest hook starts that environment unless it is already up with its database ready, and installs Composer dependencies there without scripts when `composer.lock` is newer than `vendor/autoload.php` or `vendor/bin/phpunit` is missing. A running environment is reused as it is, so restart it with `npm run wp-env -- start --config=.wp-env.tests.json` after editing `.wp-env.tests.json`. The test environment has `WP_DEBUG` on, which the logger tests need.
-
-```bash
-npm run test:php
-```
-
-For a focused PHP test:
-
-```bash
-npm run wp-env -- run --config=.wp-env.tests.json cli --env-cwd=/var/www/html/wp-content/themes/acme-blog -- vendor/bin/phpunit --filter AuthorBioTest
-```
-
-Use the relevant test name if the example was removed. Keep smoke projects outside this repository so Jest does not discover another project's tests. Use the explicit commands above for a terminating review check; aggregate-script details belong in [maintenance](internal/maintenance.md#checks).
+CI runs the same checks through [`.github/workflows/test-measure.yml`](../.github/workflows/test-measure.yml), using the jobs in [wp-shared-workflows](https://github.com/rtCamp/wp-shared-workflows).
 
 ## Build for delivery
 
@@ -98,18 +75,14 @@ Use the relevant test name if the example was removed. Keep smoke projects outsi
 npm run build:prod
 ```
 
-Verify `assets/build/` contains the CSS, JavaScript, metadata, and any custom blocks needed by the theme. The directory is gitignored: commit source and build configuration, not the build output itself, and make sure your deployment process runs this build (or an equivalent) before the theme goes live. This starter theme does not define your project's deployment pipeline — that decision is yours.
-
-Review visible behavior and checks before feature integration; make a separate feature commit when that checkpoint is useful for your workflow.
+`assets/build/` is gitignored, so your deployment has to run this build (or an equivalent) before the theme goes live.
 
 ## Troubleshooting
 
-| Symptom | Check → next action |
+| Symptom | Check and next action |
 | --- | --- |
-| wp-env cannot start | Run `docker info`; start Docker and retry if unavailable. For an occupied port, set `WP_ENV_PORT`, for example `WP_ENV_PORT=5892 npm run wp-env start` or `WP_ENV_PORT=5893 npm run test:php`. |
-| Frontend assets return 404 | Check `assets/build/`; run `npm run build:dev` and confirm the theme is active. |
-| CSS rebuilds but no live reload | Confirm local environment type, watcher, and BrowserSync port; see [HMR](hmr.md). |
-| HTTPS reload is blocked | Check that `WP_SSL_KEY` and `WP_SSL_CERT` point to trusted certificates for the site hostname; see [HMR](hmr.md). |
-| Site Editor ignores a template file edit | Check for a customized template saved in WordPress; review/reset that customization before testing the file version. |
-| PHP tests cannot connect | Start wp-env and rerun `npm run test:php`. |
-| New PHP feature does not load | Check namespace/path and `Main::CLASSES`; see [Development](../DEVELOPMENT.md#adding-a-new-class). |
+| `wp-env` won't start | Run `docker info` and start Docker. For a port in use, set `WP_ENV_PORT`. |
+| Front-end assets return 404 | Run `npm run build:dev` and check that the theme is active. |
+| CSS rebuilds but the page doesn't reload | Check `WP_ENVIRONMENT_TYPE`, the watcher and the BrowserSync port; see [HMR](hmr.md). |
+| HTTPS reload is blocked | Check that `WP_SSL_KEY` and `WP_SSL_CERT` point to certificates for the site's hostname; see [HMR](hmr.md). |
+| New PHP class doesn't load | Check the namespace, path and `Main::CLASSES`; see the [Development guide](../DEVELOPMENT.md#add-a-class). |
