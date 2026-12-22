@@ -44,14 +44,7 @@ Once the theme is running, here's where to go next:
 
 ## AI tooling
 
-This theme ships AI-assisted setup and feature scaffolding, kept in step across assistants:
-
-- **Claude Code:** retained skills in [`.claude/skills/`](.claude/skills/) — `/init`, `/scaffold`, and `/setup`.
-- **GitHub Copilot:** `/init` and `/scaffold` prompts are available while setting up this source repository.
-  - Initialization removes the Copilot-specific files under `.github` (`copilot-instructions.md`, `prompts/`, `instructions/`) and the starter's own repository files, such as `CODEOWNERS`, the issue forms, `SECURITY.md` and the documentation and release workflows; the PR template and the other workflows stay.
-- A committed knowledge graph in [`graphify-out/`](graphify-out/) lets AI assistants query the codebase's structure instead of reading it all; see [docs/internal/knowledge-graph.md](docs/internal/knowledge-graph.md) for how it's built and kept current.
-
-Shared conventions for all assistants live in [AGENTS.md](AGENTS.md).
+[AGENTS.md](AGENTS.md) holds the conventions for coding assistants; `CLAUDE.md` imports it. The skills in [`.claude/skills/`](.claude/skills/) run init (`/init`), add a class with its tests (`/scaffold`) and add tooling (`/setup`). The Copilot prompts in [`.github/prompts/`](.github/prompts/) point to the same skills. [`.github/copilot-instructions.md`](.github/copilot-instructions.md) holds the instructions for Copilot code review. Init removes the Copilot files from new projects; see [initialization](docs/initialization.md#what-changes).
 
 ## Folder structure
 

@@ -9,8 +9,6 @@ The [maintenance guide](maintenance.md) covers:
 - Publishing and checking this repository's documentation.
 - Tracking implementation gaps without adding workarounds to onboarding.
 
-[Knowledge graph](knowledge-graph.md) covers optional code-navigation setup and refreshes.
-
 Documentation and smoke results must identify the theme commit and installed dependency revisions. The guides target `main` and changes built on it; do not assume a separately installed dependency checkout has the same behavior.
 
 ## Temporary procedure status

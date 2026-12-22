@@ -18,7 +18,7 @@ If an installation route or feature cannot be exercised, report the missing prer
 
 ### Cleanup checks
 
-Check that the Copilot-specific `.github` files (`copilot-instructions.md`, `prompts/`, `instructions/`) and `languages` are removed, along with the starter's own repository files (`.gitattributes`, `.github/CODEOWNERS`, the bug and feature issue forms and their `config.yml`, `.github/labels.yml`, `SECURITY.md`, the documentation site workflow `.github/workflows/documentation.yml`) and its release workflow, config and manifest (`.github/workflows/release-starter.yml`, `.github/release-starter/`), while the other workflows and the PR template stay untouched. In a `composer create-project` copy, confirm those repository files were never there: `.gitattributes` export-ignores them, and its list must match `cleanup.targets` in `bin/scaffold.config.js`. Also confirm the init wrapper script is not removed by cleanup, and that `sync-ai` (see [initialization.md](../initialization.md#what-changes)) restores only generated framework instructions. Claude skills and documentation remain; Copilot prompts and theme-specific GitHub rules do not. Run POT generation separately to verify the language output can be recreated.
+Check that the Copilot-specific `.github` files (`copilot-instructions.md`, `prompts/`, `instructions/`) and `languages` are removed, along with the starter's own repository files (`.gitattributes`, `.github/CODEOWNERS`, the bug and feature issue forms and their `config.yml`, `.github/labels.yml`, `SECURITY.md`, the documentation site workflow `.github/workflows/documentation.yml`) and its release workflow, config and manifest (`.github/workflows/release-starter.yml`, `.github/release-starter/`), while the other workflows and the PR template stay untouched. In a `composer create-project` copy, confirm those repository files were never there: `.gitattributes` export-ignores them, and its list must match `cleanup.targets` in `bin/scaffold.config.js`. Also confirm the init wrapper script is not removed by cleanup, and that `sync-ai` (see [initialization.md](../initialization.md#what-changes)) restores only generated framework instructions. Claude skills and documentation remain; Copilot prompts and `copilot-instructions.md` do not. Run POT generation separately to verify the language output can be recreated.
 
 Check references in retained documentation and AI instructions. Use upstream source links for optional examples or starter-only files that cleanup may remove. Do not silently change the cleanup contract as part of a documentation correction.
 
@@ -100,9 +100,12 @@ Releases of the theme itself are cut by [release-please](https://github.com/goog
 
 The release pull request is opened with `GITHUB_TOKEN`, so GitHub starts no workflow runs on it, and the PR title check is not a required status check for that reason. A GitHub App token in the workflow would give the release pull request its own runs. Never push a `v*` tag or edit `.github/release-starter/manifest.json` by hand.
 
-## Knowledge graph
+## Keeping AI tooling in step
 
-The graph is optional and may be stale. Verify exact behavior from current source when documenting it. For a deliberate artifact refresh, run local `graphify update .` and `graphify cluster-only . --no-label --no-viz`, then review the graph/report diff separately. Do not overwrite the theme's committed graph with a merged cross-repository graph during routine documentation work.
+- [`AGENTS.md`](../../AGENTS.md) holds the conventions. `CLAUDE.md` only imports it, and `.github/copilot-instructions.md` adds the code review rules.
+- The workflows live once, in `.claude/skills/<name>/SKILL.md`. The Copilot prompts in `.github/prompts/` link to them, so only the skill needs editing.
+- When a command, path or PHPCS rule changes, update `AGENTS.md` in the same pull request.
+- After a `rtcamp/wp-primitives` update, run `npm run sync-ai` and commit the refreshed `.github/instructions/primitives-php.instructions.md`.
 
 ## Known gaps
 
