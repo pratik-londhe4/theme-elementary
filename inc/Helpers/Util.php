@@ -110,7 +110,7 @@ final class Util {
 	/**
 	 * Render a theme template part, echoing its output.
 	 *
-	 * @param string               $slug Template slug.
+	 * @param non-empty-string     $slug Template slug.
 	 * @param string|null          $name Optional. Template variation name.
 	 * @param array<string, mixed> $args Optional. Data passed to the template.
 	 */
@@ -121,7 +121,7 @@ final class Util {
 	/**
 	 * Get a rendered theme template part as a string.
 	 *
-	 * @param string               $slug Template slug.
+	 * @param non-empty-string     $slug Template slug.
 	 * @param string|null          $name Optional. Template variation name.
 	 * @param array<string, mixed> $args Optional. Data passed to the template.
 	 *
