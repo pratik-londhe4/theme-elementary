@@ -1,31 +1,35 @@
 # Contributing to Theme Elementary
 
-Thanks for your interest in improving Theme Elementary — a WordPress block starter theme built on the `rtcamp/wp-primitives` package.
+This guide is for changes to the starter itself. Every theme created from it inherits them, so keep changes general, tested and documented. To build a client theme, start with [Getting Started](docs/getting-started.md).
 
-## Development setup
+## Before you start
 
-Use [Getting started](docs/getting-started.md) for dependency installation — it installs PHP dependencies and tooling like PHPCS/PHPStan via Composer, and the build toolchain via npm. Then use [Local development](docs/local-development.md) for the daily environment, build, and verification workflow. The project requires the Node version in `.nvmrc` and PHP 8.2+.
+- Open or find an [issue](https://github.com/rtCamp/theme-elementary/issues) for the change.
+- Framework behaviour belongs in [`wp-primitives`](https://github.com/rtCamp/wp-primitives), the init and scaffold engine in [`wp-tooling`](https://github.com/rtCamp/wp-tooling), and CI jobs in [`wp-shared-workflows`](https://github.com/rtCamp/wp-shared-workflows).
+- Branch from `main` and open the pull request against it.
 
-For release validation, local dependency work, and documentation publishing, use the [maintainer guidance](docs/internal/README.md).
+## Setup
 
-## Building assets
+Follow steps 1 and 2 of [Getting Started](docs/getting-started.md), but don't run `npm run init` in your working copy: the starter has to keep its `Elementary Theme` placeholders. Test init in a separate throwaway clone. [Local development](docs/local-development.md) covers the environment, watchers and checks, and the [maintainer guidance](docs/internal/README.md) covers release validation, dependencies and the docs site.
+
+## Before you open a pull request
+
+These must pass:
 
 ```bash
-npm start           # watch build (assets + blocks)
-npm run build:prod  # production build
+npm run test:php
+composer phpcs
+composer phpstan
+npm run test:js
+npm run lint:js
+npm run lint:css
 ```
 
-See [Local development](docs/local-development.md#edit-source-and-see-the-result) for watch-build details and [the delivery build](docs/local-development.md#build-for-delivery) for production output.
+- If you changed an example, `Main::CLASSES` or `bin/scaffold.config.js`, run init in a throwaway clone ([release validation](docs/internal/maintenance.md#release-validation)).
+- If you changed something a developer sees, update the guide that describes it. Don't edit `CHANGELOG.md`; release-please writes it.
+- If you changed a command, a path or a convention, update `AGENTS.md` and the skill that uses it.
 
-## Before you open a PR
-
-Run the relevant focused tests and lint commands in [Local development](docs/local-development.md#check-a-change); all must pass.
-
-## Pull request checklist
-
-- [ ] The relevant focused tests and lint commands pass.
-- [ ] New/changed behavior is covered by tests.
-- [ ] Commits follow [Conventional Commits](https://www.conventionalcommits.org/), and so does the PR title: pull requests are squash-merged, and the title becomes the commit on `main`.
+Pull requests are squash-merged, so the PR title becomes the commit on `main` and the changelog entry. It must follow [Conventional Commits](https://www.conventionalcommits.org/); `pr-title.yml` checks it.
 
 ## License
 

@@ -1,20 +1,20 @@
 # Getting started
 
-This guide walks you through turning this starter into a working theme: you'll create a personalized **Acme Blog** theme, activate it on a local WordPress site, and confirm a source-code edit shows up on the frontend. By the end, you'll have the theme running locally and a repeatable checklist for the workflows that follow. Run commands from the theme directory unless a step says otherwise.
+This guide creates a theme named Acme Blog from the starter, activates it on a local WordPress site and checks that a source edit reaches the front end. Run commands from the theme directory unless a step says otherwise.
 
 ## Prerequisites
 
-- **Git**
-- **Composer 2**
-- **PHP 8.2+**
-- **Node and npm** matching [`.nvmrc`](../.nvmrc) — use `nvm` or another Node version manager to select it
-- **Docker**, running, for the recommended `wp-env` route
+- Git
+- Composer 2
+- PHP 8.2 or later, for Composer and the PHPCS and PHPStan checks
+- Node and npm matching [`.nvmrc`](../.nvmrc) (24.22.1). `@wordpress/env` 12 needs Node 24.
+- Docker, running, for the `wp-env` site and the PHP tests
 
-An existing local WordPress installation can replace `wp-env`; Docker is still needed for this repository's container-based PHP test command.
+You can use an existing local WordPress install instead of the `wp-env` site, but the PHP tests still run in Docker. On VIP, follow the [VIP local development guide](https://docs.wpvip.com/local-development/) for the project setup.
 
-## 1. Get the starter theme
+## 1. Get the starter
 
-For a standalone project, run this from the directory that will contain it. Composer gives you a copy without the starter's Git history and installs its dependencies, so you can skip step 2:
+Composer's install hook runs `npm i`, so select the Node version first (`nvm install && nvm use`). Composer gives you a copy without this repository's Git history and installs both Composer and npm dependencies, so you can skip step 2:
 
 ```bash
 composer create-project rtcamp/theme-elementary acme-blog
@@ -24,23 +24,16 @@ git add .
 git commit -m "chore: start from theme-elementary"
 ```
 
-Or clone the repository:
+Or clone it:
 
 ```bash
 git clone https://github.com/rtCamp/theme-elementary.git acme-blog
 cd acme-blog
-```
-
-The theme's install hook runs `npm i` during `create-project`, so have Node 24.22.1 (or 26.12.1+) active first: `@wordpress/env` 12 needs Node 24. The first commit gives the Composer copy a baseline, so `git status` shows what init changes in step 3.
-
-With `nvm`, select the project's Node version:
-
-```bash
 nvm install
 nvm use
 ```
 
-If you're on VIP, follow the [VIP local-development guide](https://docs.wpvip.com/local-development/) for project-level setup; this guide covers only the theme-local steps.
+The first commit gives you a baseline to review init's changes against. The folder name is the theme's directory in WordPress, which is what `wp theme activate` takes.
 
 ## 2. Install dependencies
 
@@ -48,41 +41,30 @@ If you're on VIP, follow the [VIP local-development guide](https://docs.wpvip.co
 composer install
 ```
 
-Composer's install hook also runs `npm i`. Do not repeat npm installation immediately afterwards. If you used Composer's `--no-scripts` option, run `npm install` separately.
+Composer's install hook also runs `npm i`, so don't run `npm install` again unless you passed `--no-scripts`. If installation fails, see [initialization troubleshooting](initialization.md#troubleshooting).
 
-Resolve installation errors before continuing; see [initialization troubleshooting](initialization.md#troubleshooting).
+## 3. Name the theme
 
-## 3. Personalize
-
-Review `git status` and resolve unrelated changes before running:
+With a clean working tree, run init:
 
 ```bash
+git status --short
 npm run init
 ```
 
-Use **Acme Blog** as the theme name. For this first walkthrough, keep the examples and the default feature selection: HMR on, Tailwind off. The [initialization guide](initialization.md) explains each decision, including cleanup and optional Git initialization.
+Enter Acme Blog as the name. For this walkthrough, keep the examples and the default features (HMR on, Tailwind off). [Initialization](initialization.md) explains each prompt, including cleanup and the optional Git step.
 
-Alternatively, open the clone in your AI assistant and ask:
+In Claude Code you can run the skill instead. It can also do step 2 for you:
 
 ```text
 /init Set up this theme as "Acme Blog". Keep the examples and default features.
 ```
 
-Use one route. The AI route can handle dependency installation too if you start it before step 2.
+The Copilot prompts in `.github/prompts/` run the same skill. With other assistants, use the CLI.
 
-> **Using a different AI assistant?** `/init` and `/scaffold` are Claude Code skills. [AGENTS.md](../AGENTS.md) is the tool-agnostic source of truth, with matching Copilot prompts in `.github/prompts/`; with another tool, describe the task and use the CLI route instead.
+Check `style.css`, the namespace in `composer.json`, `.wp-scaffold.json` and the removed files. Init changes the display name; the directory stays `acme-blog`. Commit before you start on features.
 
-Review the resulting `style.css`, Composer namespace, `.wp-scaffold.json`, and removed files. Initialization changes the display name; the theme's directory remains `acme-blog`. A baseline commit after this review gives you a useful checkpoint before feature development.
-
-## 4. Start WordPress and activate the theme
-
-For a standalone project, use the bundled `wp-env` route below. If the theme is inside an existing WordPress repository, skip the bundled `wp-env` route and start that repository's environment using its own instructions. Use its activation command and site URL, and run `npm run build:dev` from the theme directory.
-
-### Standalone `wp-env` route
-
-The committed `.wp-env.json` mounts the theme, uses PHP 8.2, and sets the development port. The PHP tests run in a separate environment configured by `.wp-env.tests.json`.
-
-From the theme directory, run:
+## 4. Start WordPress
 
 ```bash
 npm run wp-env start
@@ -90,22 +72,16 @@ npm run wp-env run cli -- wp theme activate acme-blog
 npm run build:dev
 ```
 
-For the standalone `wp-env` route, open [the local site](http://localhost:5890) and [WordPress admin](http://localhost:5890/wp-admin/). A fresh wp-env installation uses `admin` / `password`. Under Appearance, confirm **Acme Blog** is active, then open the Site Editor and check that the theme templates load.
+[`.wp-env.json`](../.wp-env.json) mounts the theme on PHP 8.2 at port 5890. The PHP tests use a separate site defined in [`.wp-env.tests.json`](../.wp-env.tests.json). Open [the site](http://localhost:5890) and [the admin](http://localhost:5890/wp-admin/), log in with `admin` / `password`, check that Acme Blog is the active theme under Appearance, and open the Site Editor to check that the templates load.
 
-If your folder has another name, use that exact name in the activation command. For an existing WordPress environment, open its configured site and admin URLs; confirm the theme is active and its templates load in the Site Editor there.
+If the theme lives in an existing WordPress project instead, start that project's environment, activate the theme there and run `npm run build:dev` here.
 
 ## 5. Make a visible edit
-
-Start the theme asset watcher:
 
 ```bash
 npm run start:assets
 ```
 
-In `src/css/frontend/styles.scss`, temporarily add `body { outline: 3px solid red; }`. Wait for a successful rebuild and refresh the frontend. Remove the rule after checking it. Stop the watcher with Ctrl+C.
+Add `body { outline: 3px solid red; }` to `src/css/frontend/styles.scss`, wait for the rebuild and refresh the front end. Remove the rule and stop the watcher with Ctrl+C.
 
-Manual refresh works without further configuration. [Local development](local-development.md) shows how to enable automatic reload, watch custom blocks, run checks, and create a production build.
-
-The theme is now running locally with a source-to-frontend edit confirmed — you're ready to build on it.
-
-Next, [explore the supplied features](features.md), [generate a feature](scaffolding.md), or [extend the theme manually](../DEVELOPMENT.md).
+[Local development](local-development.md) covers automatic reload, the block dev server, the checks and production builds. Next, look at the [supplied features](features.md), [generate a class](scaffolding.md) or [write one by hand](../DEVELOPMENT.md).
