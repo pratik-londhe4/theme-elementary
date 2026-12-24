@@ -5,7 +5,7 @@ description: Add one feature (dynamic block, shortcode, settings/admin page, ser
 
 # /scaffold
 
-Copilot equivalent of the Claude `scaffold` skill. Keep it in step with [`.claude/skills/scaffold/SKILL.md`](../../.claude/skills/scaffold/SKILL.md) (the fuller reference). Read [`AGENTS.md`](../../AGENTS.md) and [`.github/instructions/`](../instructions/) first.
+Copilot equivalent of the Claude `scaffold` skill. Keep it in step with [`.claude/skills/scaffold/SKILL.md`](../../.claude/skills/scaffold/SKILL.md) (the fuller reference). Read [`.github/instructions/`](../instructions/) first.
 
 ## Be interactive (required for Copilot)
 
@@ -56,7 +56,7 @@ Write compliant PHP up front (`declare( strict_types = 1 );`, short arrays, full
 Stop and report (what you tried, observed, what's blocking, 1-3 options) after: 3 stuck C-D iterations on one test; a result contradicting your model (re-read the file); conflicting project patterns; ambiguity after one clarification.
 
 ### 9a. Refresh the knowledge graph
-After all files are green, before the report: `graphify update .` to re-extract changed files. <=30 words to the developer. If not installed/built, say so in one line; do not block. See `AGENTS.md` (graphify).
+After all files are green, before the report: `graphify update .` to re-extract changed files. <=30 words to the developer. If not installed/built, say so in one line; do not block.
 
 ### 9b. Final report
 Files written (by directory), wiring applied (`inc/Main.php` line, `Main::CLASSES` entry + `use` import), tests authored + pass counts, lint result, graph refreshed (or skipped + reason), outstanding developer actions (installs, `npm run build`, secrets, CI branch protection).
