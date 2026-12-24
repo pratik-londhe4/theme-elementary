@@ -52,7 +52,7 @@ This theme's Composer `post-install-cmd` runs `npm i`; do not immediately repeat
 - Setup only: confirm this is a clone meant to become a new theme, not the maintained starter theme. Manage mode operates on an already-personalized project.
 
 ### 4. Gather inputs
-**Setup:** theme name (required, e.g. `Acme Blog` → namespace `rtCamp\Theme\Acme_Blog`, package `rtcamp/acme-blog`, text domain, constant/function/CSS prefixes, the `style.css` + `functions.php` headers; show these back); version (default `1.0.0`); which example sets to remove and which features to enable (defaults: keep all sets, hmr on, tailwind off). The engine derives the tokens itself; do not read the engine source to work them out - the mapping above is the contract, and the graph answers any deeper question (see the graphify policy in `AGENTS.md`).
+**Setup:** theme name (required, e.g. `Acme Blog` → namespace `rtCamp\Theme\Acme_Blog`, package `rtcamp/acme-blog`, text domain, constant/function/CSS prefixes, the `style.css` + `functions.php` headers; show these back); version (default `1.0.0`); which example sets to remove and which features to enable (defaults: keep all sets, hmr on, tailwind off). The engine derives the tokens itself; do not read the engine source to work them out - the mapping above is the contract, and the graph answers any deeper question.
 **Manage:** which of identity / features to change.
 
 ### 5. Confirm
@@ -113,7 +113,7 @@ Sets are kept by default; pass keys to `--remove-examples` to drop. Features: `h
 Add later → scaffold skill / `npx wp-tooling add <category>/<slug>` (writes the class, wires it into `Main::CLASSES`). Remove later → delete its class file(s) under `inc/Modules/<Kind>/` plus its `Main::CLASSES` line and `use` import by hand. Do not re-run init to change the set.
 
 ## Hard rules
-- **BASE (see AGENTS.md guardrails):** never run history/remote `git`/`gh` (commit, push, `branch -D`, `reset --hard`, PR, issue comment, `gh secret set`) - print them as developer actions. `git clone`/`checkout` for setup are fine. Never do a destructive operation outside this theme directory; cloning a NEW sibling is additive and OK, deleting/overwriting existing out-of-repo files is not.
+- **BASE:** never run history/remote `git`/`gh` (commit, push, `branch -D`, `reset --hard`, PR, issue comment, `gh secret set`) - print them as developer actions. `git clone`/`checkout` for setup are fine. Never do a destructive operation outside this theme directory; cloning a NEW sibling is additive and OK, deleting/overwriting existing out-of-repo files is not.
 - Package managers and init only with consent. Step 2 describes the normal dependency installation; feature dependency updates require consent too.
 - Never run a destructive init without confirming resolved values, on a clean tree. Non-interactive setup with `--yes` skips optional Git initialization.
 - Never commit, push, open PRs, or edit `.wp-scaffold.json` by hand.
@@ -121,6 +121,5 @@ Add later → scaffold skill / `npx wp-tooling add <category>/<slug>` (writes th
 
 ## Reference
 - Engine: `@rtcamp/wp-tooling/init` (via `bin/init.js`). Capability map: `bin/scaffold.config.js`.
-- Conventions renamed into: `AGENTS.md`, `.github/instructions/structure.instructions.md`.
+- Conventions renamed into: `.github/instructions/structure.instructions.md`.
 - Local setup / features: `README.md`, `DEVELOPMENT.md`, `docs/hmr.md`, `docs/tailwind.md`, `docs/asset-building-process.md`.
-- Graphify policy: `AGENTS.md`.
