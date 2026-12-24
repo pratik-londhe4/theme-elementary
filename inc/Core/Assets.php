@@ -89,12 +89,19 @@ class Assets extends AssetLoader implements Registrable, Shareable {
 	 * @action wp_enqueue_scripts
 	 */
 	public function register_assets(): void {
-		$this->register_script( $this->handle( 'core-navigation' ), 'js/frontend/core-navigation' );
-		$this->register_style( $this->handle( 'core-navigation' ), 'css/frontend/core-navigation' );
-		$this->register_style( $this->handle( 'styles' ), 'css/frontend/styles' );
+		$navigation = $this->handle( 'core-navigation' );
+		$styles     = $this->handle( 'styles' );
+		$tailwind   = $this->handle( 'tailwind' );
+
+		// HANDLE_PREFIX is not empty, so no handle built from it is.
+		assert( '' !== $navigation && '' !== $styles && '' !== $tailwind );
+
+		$this->register_script( $navigation, 'js/frontend/core-navigation' );
+		$this->register_style( $navigation, 'css/frontend/core-navigation' );
+		$this->register_style( $styles, 'css/frontend/styles' );
 
 		if ( $this->is_tailwind_enabled() ) {
-			$this->register_style( $this->handle( 'tailwind' ), 'css/frontend/tailwind' );
+			$this->register_style( $tailwind, 'css/frontend/tailwind' );
 		}
 	}
 
