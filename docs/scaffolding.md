@@ -94,8 +94,6 @@ Consistency is a primary requirement: code should read the same no matter who, o
 - **Verified, not just formatted.** `/scaffold` writes the test first and runs it, then `composer phpcs:fix` → `composer phpcs` → `composer phpstan`, fixing what it can. A feature ships passing the gates, not merely looking right.
 - **No drift between developers.** Registration, wiring, and lifecycle come from the shared [`rtcamp/wp-primitives`](https://github.com/rtCamp/wp-primitives) abstracts, so the structure is identical no matter who generates it.
 
-The conventions these gates enforce are documented in [AGENTS.md](../AGENTS.md).
-
 ## Verify and continue
 
 Add `[acme_blog_site_name]` in a Shortcode block and view the frontend. It should show the WordPress site title, with no raw HTML interpreted from the title. Review the source, registration, and passing checks before committing the feature.

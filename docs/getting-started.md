@@ -70,7 +70,7 @@ Alternatively, open the clone in your AI assistant and ask:
 
 Use one route. The AI route can handle dependency installation too if you start it before step 2.
 
-> **Using a different AI assistant?** `/init` and `/scaffold` are Claude Code skills. [AGENTS.md](../AGENTS.md) is the tool-agnostic source of truth, with matching Copilot prompts in `.github/prompts/`; with another tool, describe the task and use the CLI route instead.
+> **Using a different AI assistant?** `/init` and `/scaffold` are Claude Code skills, with matching Copilot prompts in `.github/prompts/`; with another tool, describe the task and use the CLI route instead.
 
 Review the resulting `style.css`, Composer namespace, `.wp-scaffold.json`, and removed files. Initialization changes the display name; the theme's directory remains `acme-blog`. A baseline commit after this review gives you a useful checkpoint before feature development.
 
