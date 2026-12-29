@@ -15,15 +15,14 @@ permissions:
 
 jobs:
   ci:
-    uses: rtCamp/wp-shared-workflows/.github/workflows/wp-ci.yml@v1
+    uses: pratik-londhe4/wp-shared-workflows/.github/workflows/wp-ci.yml@feat/run-prefix-namespaces
     with:
       project-type: theme
       enable-phpstan: true
       php-versions: '["8.2", "8.3", "8.4"]'
       wp-versions: '["6.9", "7.0", "7.1", "7.2"]'
       test-php-exclude: '[]'
-      # Runs Composer scripts, which prefix wp-primitives with Strauss.
-      composer-flags: --prefer-dist
+      install-composer-deps: true
       lint-js-files-command: npm run lint:js:files
       lint-css-files-command: npm run lint:css:files
 
