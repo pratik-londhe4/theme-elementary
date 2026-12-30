@@ -13,7 +13,7 @@ declare( strict_types = 1 );
 
 namespace rtCamp\Theme\Elementary\Modules\Settings;
 
-use rtCamp\WPPrimitives\Contracts\Abstracts\AbstractSettingsPage;
+use rtCamp\Theme\Elementary\Vendor\rtCamp\WPPrimitives\Contracts\Abstracts\AbstractSettingsPage;
 
 /**
  * Class ThemeOptions
@@ -81,7 +81,7 @@ class ThemeOptions extends AbstractSettingsPage {
 	 *
 	 * Derives the register_setting() args from get_fields() by stripping
 	 * the UI-only keys.
-	 * 
+	 *
 	 * @return array<string, array<string, mixed>> Array of option names to their register_setting() args.
 	 */
 	protected function get_settings(): array {

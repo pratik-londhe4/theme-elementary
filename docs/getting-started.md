@@ -48,7 +48,7 @@ If you're on VIP, follow the [VIP local-development guide](https://docs.wpvip.co
 composer install
 ```
 
-Composer's install hook also runs `npm i`, which runs `sync-ai`. Do not repeat npm installation immediately afterwards. If you used Composer's `--no-scripts` option, run `npm install` separately.
+Composer's install hook also runs `npm i`, which runs `sync-ai`. Do not repeat npm installation immediately afterwards. If you used Composer's `--no-scripts` option, run `composer prefix-namespaces` and `npm install` separately.
 
 Resolve installation errors before continuing; see [initialization troubleshooting](initialization.md#troubleshooting).
 
@@ -69,6 +69,8 @@ Alternatively, open the clone in your AI assistant and ask:
 ```
 
 Use one route. The AI route can handle dependency installation too if you start it before step 2.
+
+Init replaces the starter's docs with the theme's own and removes this guide, so open [Getting started on GitHub](https://github.com/rtCamp/theme-elementary/blob/main/docs/getting-started.md) for the steps after this one.
 
 > **Using a different AI assistant?** `/init` and `/scaffold` are Claude Code skills. [AGENTS.md](../AGENTS.md) is the tool-agnostic source of truth, with matching Copilot prompts in `.github/prompts/`; with another tool, describe the task and use the CLI route instead.
 

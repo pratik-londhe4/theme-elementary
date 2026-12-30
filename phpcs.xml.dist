@@ -19,6 +19,8 @@
 	<!-- Show sniff codes in all reports -->
 	<arg value="s"/>
 
+	<arg name="severity" value="1"/>
+
 	<file>.</file>
 
 	<arg name="basepath" value="./" />
@@ -92,6 +94,7 @@
 			</property>
 		</properties>
 		<exclude-pattern>tests/bootstrap.php</exclude-pattern>
+		<exclude-pattern>/bin/*</exclude-pattern>
 		<!-- Component partials are always require'd inside ComponentLoader::render(), so variables are method-scoped at runtime. -->
 		<exclude-pattern>src/components/*</exclude-pattern>
 	</rule>
@@ -105,27 +108,12 @@
 		<exclude-pattern>inc/Main.php</exclude-pattern>
 	</rule>
 
-	<rule ref="WordPress-VIP-Go">
-		<exclude-pattern>tests/*</exclude-pattern>
-	</rule>
-
-	<!--
-		rtCampWP bundles the VIP sniffs, so the WordPress-VIP-Go exclusion above
-		doesn't reach them. Tests write temp fixtures.
-	-->
+	<!-- bin/ scripts run on the command line, outside WordPress. -->
 	<rule ref="WordPressVIPMinimum.Functions.RestrictedFunctions">
-		<exclude-pattern>tests/*</exclude-pattern>
+		<exclude-pattern>/bin/*</exclude-pattern>
 	</rule>
-
-	<!-- Tests read local fixture files; the caching advice is about remote URLs. -->
 	<rule ref="WordPressVIPMinimum.Performance.FetchingRemoteData">
-		<exclude-pattern>tests/*</exclude-pattern>
-	</rule>
-
-	<rule ref="WordPress.WP.GlobalVariablesOverride.Prohibited">
-		<exclude-pattern>tests/*</exclude-pattern>
-		<!-- Component partials are always require'd inside ComponentLoader::render(), so variables are method-scoped at runtime. -->
-			<exclude-pattern>src/components/*</exclude-pattern>
+		<exclude-pattern>/bin/*</exclude-pattern>
 	</rule>
 
 	<!--
@@ -149,6 +137,7 @@
 	<exclude-pattern>*/node_modules/*</exclude-pattern>
 	<exclude-pattern>*/third-party/*</exclude-pattern>
 	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/vendor-prefixed/*</exclude-pattern>
 	<exclude-pattern>assets/js/*.asset.php</exclude-pattern>
 	<exclude-pattern>assets/js/*.chunks.php</exclude-pattern>
 	<exclude-pattern>includes/polyfills/mbstring.php</exclude-pattern>

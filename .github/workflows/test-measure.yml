@@ -22,8 +22,13 @@ jobs:
       php-versions: '["8.2", "8.3", "8.4"]'
       wp-versions: '["6.9", "7.0", "7.1", "7.2"]'
       test-php-exclude: '[]'
+      # Runs Composer scripts, which prefix wp-primitives with Strauss.
+      composer-flags: --prefer-dist
       lint-js-files-command: npm run lint:js:files
       lint-css-files-command: npm run lint:css:files
+      test-js-runner: vitest
+      # The default, ^2, doesn't count .jsx and .mjs files as JS, so CI would skip them.
+      wp-tooling-ref: ^3.0.0
 
       # Optional wp-ci inputs at their upstream defaults. Uncomment to change.
       # skip: ''                # lint-css,lint-js,lint-php,test-js,test-php,build,build-artifact,a11y
